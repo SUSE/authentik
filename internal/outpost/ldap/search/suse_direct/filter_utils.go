@@ -103,15 +103,18 @@ func recurseParseFilterForUser(req api.ApiCoreUsersListRequest, f *ber.Packet, s
 			req = r
 		}
 	}
-
-	if len(*attrs) > 0 {
-		b, _ := json.Marshal(*attrs)
-		req = req.Attributes(string(b))
-	}
 	return req, skip
 }
 
 func parseFilterForUser(req api.ApiCoreUsersListRequest, f *ber.Packet, skip bool) (api.ApiCoreUsersListRequest, bool) {
 	attrs := make(map[string]string)
-	return recurseParseFilterForUser(req, f, skip, &attrs)
+	req, skip = recurseParseFilterForUser(req, f, skip, &attrs)
+	if skip {
+		return req, skip
+	}
+	if len(attrs) > 0 {
+		b, _ := json.Marshal(attrs)
+		req = req.Attributes(string(b))
+	}
+	return req, skip
 }
