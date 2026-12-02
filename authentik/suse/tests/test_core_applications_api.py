@@ -6,7 +6,7 @@ from django.test.utils import override_settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
-from authentik.core.models import Application
+from authentik.core.models import Application, Group
 from authentik.core.tests.utils import create_test_admin_user, create_test_user
 from authentik.policies.dummy.models import DummyPolicy
 from authentik.policies.models import PolicyBinding
@@ -269,3 +269,18 @@ class TestApplicationList(APITestCase):
             self.assertEqual(response.status_code, 200)
             returned_app_ids = {i["pk"] for i in response.json()["results"]}
             assert expected_app_ids == returned_app_ids, "Allowed apps differ, permissions broke."
+
+    @override_settings(
+        OVERRIDE_ENDPOINT=dict(core_applications_list=True),
+        UPDATE_USER_AFTER_GROUP_MEMBERSHIP_CHANGE=True,
+    )
+    def test_cache_cleanuop_on_user_add_remove_group(self):
+        group = Group.objects.create(name="foo")
+        group.users.add(self.user)
+
+        # build the cache using the previous test
+        self.test_list_new_cache_less_sql_queries()
+        group.users.remove(self.user)
+
+        # re-build the cache. If the number of queries change, this will raise an error.
+        self.test_list_new_cache_less_sql_queries()
