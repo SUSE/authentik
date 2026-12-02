@@ -1,12 +1,15 @@
 from django.conf import settings
+from django.core.cache import cache
 from django.db.models.signals import m2m_changed
 
 from authentik.core.models import User
 from authentik.lib.sync.outgoing.signals import _CTX_INHIBIT_DISPATCH
+from authentik.suse.core.application_views import user_app_cache_key
 
 
 def update_user_modified_at(user_pk):
     User.objects.get(pk=user_pk).save()
+    cache.delete(user_app_cache_key(user_pk))
 
 
 def model_m2m_changed(sender, instance, action, pk_set, reverse, **kwargs):
