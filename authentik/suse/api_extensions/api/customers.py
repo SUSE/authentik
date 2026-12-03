@@ -8,6 +8,7 @@ from django.utils.http import urlencode
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
 from django_countries.serializer_fields import CountryField
+from django_filters.rest_framework import DjangoFilterBackend
 from dns.resolver import NoResolverConfiguration, Resolver
 from email_validator import (
     EmailNotValidError,
@@ -337,14 +338,10 @@ class SUSECustomersViewSet(
     # Just don't allow updates to employees.
     queryset = User.objects.all()
     serializer_class = CustomerSerializer
-
-    # Need to drop authentik.rbac.filters.ObjectFilter
-    # because we don't care about the permissions on the actual queryset
-    filter_backends = []
+    filter_backends = [DjangoFilterBackend]
     permission_classes = [permissions.IsAuthenticated]
 
-    search_fields = ["name", "path", "username", "uuid", "email"]
-    filterset_fields = ["name", "path", "username", "uuid", "email"]
+    filterset_fields = ["username", "uuid", "email"]
     ordering = ["username", "date_joined", "last_updated"]
 
     def get_serializer_class(self):

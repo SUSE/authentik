@@ -121,6 +121,9 @@ class TestUsersAPI(APITestCase):
         response = self.client.get(reverse("authentik_api:suse_customers-list"))
         self.assertEqual(response.status_code, 200)
 
+        results = response.json()["results"]
+        self.assertEqual(len(results), 5)
+
     def test_list_anon(self):
         """Test listing without a login"""
         response = self.client.get(reverse("authentik_api:suse_customers-list"))
@@ -129,6 +132,18 @@ class TestUsersAPI(APITestCase):
         self.client.force_login(self.user)
         response = self.client.get(reverse("authentik_api:suse_customers-list"))
         self.assertEqual(response.status_code, 403)
+
+    def test_list_by_email(self):
+        """Test listing when logged in"""
+        self.client.force_login(self.service_account)
+        response = self.client.get(
+            reverse("authentik_api:suse_customers-list"), {"email": self.user.email}
+        )
+        self.assertEqual(response.status_code, 200)
+
+        results = response.json()["results"]
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["pk"], self.user.pk)
 
     def test_create_full_and_read(self):
         """Create a user with all attributes filled and read it back"""
