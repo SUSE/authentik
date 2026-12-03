@@ -342,6 +342,7 @@ class SUSECustomersViewSet(
     permission_classes = [permissions.IsAuthenticated]
 
     filterset_fields = ["username", "uuid", "email"]
+    search_fields = ["username", "uuid", "email"]
     ordering = ["username", "date_joined", "last_updated"]
 
     def get_serializer_class(self):
