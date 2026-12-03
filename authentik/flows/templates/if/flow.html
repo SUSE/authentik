@@ -24,6 +24,23 @@
 {% endblock %}
 
 {% block head %}
+<script>
+  /*
+  Checking for actual dynamic import support is a bit annoying.
+  It would  require unsafe-eval or similar to catch the syntax error.
+  nomodule is not an option either because some legacy browsers support modules but no dynamic imports...
+   */
+  const supportsDynamicImport =
+  typeof HTMLScriptElement !== 'undefined' &&
+  typeof HTMLScriptElement.supports === 'function' &&
+  HTMLScriptElement.supports('importmap');
+
+  if (!supportsDynamicImport) {
+    var url = window.location.href;
+    var separator = url.indexOf('?') !== -1 ? "&" : "?";
+    window.location = url + separator + "sfe";
+  }
+</script>
 <script src="{% versioned_script 'dist/flow/FlowInterface-%v.js' %}" type="module"></script>
 <style data-id="flow-css">
   :root {
