@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
+	"slices"
+	"strings"
 
 	"github.com/getsentry/sentry-go"
 	"goauthentik.io/internal/constants"
@@ -82,6 +85,12 @@ func (ps *ProxyServer) Apps() []*application.Application {
 }
 
 func (ps *ProxyServer) SessionBackend() string {
+	if slices.ContainsFunc(os.Environ(), func(e string) bool {
+		return strings.HasPrefix(e, "AUTHENTIK_POSTGRESQL__")
+	}) {
+		return "postgres"
+	}
+
 	if ps.akAPI.IsEmbedded() {
 		return "postgres"
 	}
