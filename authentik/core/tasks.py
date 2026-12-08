@@ -29,6 +29,12 @@ def clean_expired_models():
         objects = (
             cls.objects.all().exclude(expiring=False).exclude(expiring=True, expires__gt=now())
         )
+
+        if not cls.has_expire_action():
+            num_deleted, num_deleted_per_model = objects.delete()
+            LOGGER.debug("Expired models", model=cls, amount=num_deleted)
+            continue
+
         amount = objects.count()
         LOGGER.debug("About to delete", model=cls, amount=amount)
         for obj in chunked_queryset(objects):
