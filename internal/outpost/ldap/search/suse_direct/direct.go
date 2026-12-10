@@ -1,7 +1,6 @@
 package suse_direct
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -120,10 +119,7 @@ func (ds *DirectSearcher) Search(req *search.Request) (ldap.ServerSearchResult, 
 		return ldap.ServerSearchResult{ResultCode: ldap.LDAPResultOperationsError}, fmt.Errorf("Search Error: Asking for non-users in the base scope")
 	}
 
-	client := api.NewAPIClient(ds.si.GetAPIClient().GetConfig())
-	client.GetConfig().AddDefaultHeader("X-authentik-outpost-ldap-query", req.Filter)
-
-	userRequest := ds.si.GetAPIClient().CoreAPI.CoreUsersList(context.TODO()).IncludeGroups(true).IncludeRoles(false)
+	userRequest := ds.si.GetAPIClient().CoreAPI.CoreUsersList(req.Context()).IncludeGroups(true).IncludeRoles(false)
 	userRequest, skip := parseFilterForUser(userRequest, parsedFilter, false)
 	if skip {
 		return ldap.ServerSearchResult{Entries: entries, Referrals: []string{}, Controls: []ldap.Control{}, ResultCode: ldap.LDAPResultSuccess}, nil
