@@ -35,7 +35,7 @@ func (db *DirectBinder) Bind(username string, req *bind.Request) (ldap.LDAPResul
 			"app":          db.si.GetAppSlug(),
 		}).Inc()
 		req.Log().WithError(err).Warning("failed to execute flow")
-		return ldap.LDAPResultOperationsError, nil
+		return ldap.LDAPResultOperationsError, err
 	}
 	flags := flags.UserFlags{
 		Session:    fe.SessionCookie(),
@@ -71,7 +71,7 @@ func (db *DirectBinder) Bind(username string, req *bind.Request) (ldap.LDAPResul
 			"app":          db.si.GetAppSlug(),
 		}).Inc()
 		req.Log().WithError(err).Warning("failed to check access")
-		return ldap.LDAPResultOperationsError, nil
+		return ldap.LDAPResultOperationsError, err
 	}
 	if !access.Access.Passing {
 		req.Log().Info("Access denied for user")
@@ -95,7 +95,7 @@ func (db *DirectBinder) Bind(username string, req *bind.Request) (ldap.LDAPResul
 			"app":          db.si.GetAppSlug(),
 		}).Inc()
 		req.Log().WithError(err).Warning("failed to get user info")
-		return ldap.LDAPResultOperationsError, nil
+		return ldap.LDAPResultOperationsError, err
 	}
 	flags.UserPk = userInfo.User.Pk
 
