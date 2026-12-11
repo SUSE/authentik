@@ -1061,6 +1061,10 @@ class ExpiringModel(models.Model):
             models.Index(fields=["expiring", "expires"]),
         ]
 
+    @classmethod
+    def has_expire_action(cls, **kwargs) -> bool:
+        return False
+
     def expire_action(self, *args, **kwargs):
         """Handler which is called when this object is expired. By
         default the object is deleted. This is less efficient compared
@@ -1135,6 +1139,10 @@ class Token(SerializerModel, ManagedModel, ExpiringModel):
         from authentik.core.api.tokens import TokenSerializer
 
         return TokenSerializer
+
+    @classmethod
+    def has_expire_action(cls, **kwargs) -> bool:
+        return True
 
     def expire_action(self, *args, **kwargs):
         """Handler which is called when this object is expired."""
