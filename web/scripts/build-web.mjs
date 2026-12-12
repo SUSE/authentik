@@ -120,6 +120,7 @@ const BASE_ESBUILD_OPTIONS = {
     ],
     define: bundleDefinitions,
     format: "esm",
+    target: "es2020",
     logOverride: {
         /**
          * HACK: Silences issue originating in ESBuild.
