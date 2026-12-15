@@ -2,6 +2,7 @@ package memory
 
 import (
 	"time"
+	"fmt"
 
 	"beryju.io/ldap"
 	ttlcache "github.com/jellydator/ttlcache/v3"
@@ -49,7 +50,11 @@ func (sb *SessionBinder) Bind(username string, req *bind.Request) (ldap.LDAPResu
 		Password: req.BindPW,
 	})
 	if item != nil {
-		sb.log.WithField("bindDN", req.BindDN).Info("authenticated from session")
+		cachedValue := ldap.NewError(item.Value(), fmt.Errorf("cached-ldap-value-inspector-sentinel"))
+		sb.log.WithFields(log.Fields{
+			"bindDN":      req.BindDN,
+			"cachedValue": cachedValue,
+		}).Info("authenticated from session")
 		return item.Value(), nil
 	}
 	sb.log.Debug("No session found for user, executing flow")
