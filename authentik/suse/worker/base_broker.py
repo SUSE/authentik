@@ -286,7 +286,7 @@ class _PostgresConsumer(Consumer):
     ) -> None:
         self.logger = get_logger(__name__, type(self))
 
-        self.pending: set[str] = set()
+        self.pending: list[str] = list()
         self.broker = broker
         self.db_alias = db_alias
         self.queue_name = queue_name
@@ -479,7 +479,7 @@ class _PostgresConsumer(Consumer):
 
                 self.misses = 0
                 return MessageProxy(message)  # type: ignore[no-untyped-call]
-            except KeyError:
+            except IndexError:
                 # No more in-flight messages, fetch new ones, but only up to self.prefetch messages.
                 messages = []
                 processing = len(self.in_processing)
