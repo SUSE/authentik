@@ -87,7 +87,8 @@ func parseFilterForUserSingle(req api.ApiCoreUsersListRequest, f *ber.Packet, at
 		}
 		return req.GroupsByName([]string{name}), false
 	default:
-		(*attrs)[k] = *val
+		lowerCaseKey := k + "__iexact"
+		(*attrs)[lowerCaseKey] = *val
 	}
 	return req, false
 }
